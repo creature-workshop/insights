@@ -1,13 +1,14 @@
 include:
-  - component: $CI_SERVER_FQDN/ksoft/creatures/forge@0.20.0-dev.3
-  - component: $CI_SERVER_FQDN/ksoft/creatures/linear@0.20.0-dev.3
-  - component: $CI_SERVER_FQDN/ksoft/creatures/agents@0.20.0-dev.3
-  - component: $CI_SERVER_FQDN/ksoft/creatures/rust@0.20.0-dev.3
+  - component: $CI_SERVER_FQDN/ksoft/creatures/forge@0.20.0-dev.6
+  - component: $CI_SERVER_FQDN/ksoft/creatures/linear@0.20.0-dev.6
+  - component: $CI_SERVER_FQDN/ksoft/creatures/agents@0.20.0-dev.6
+  - component: $CI_SERVER_FQDN/ksoft/creatures/rust@0.20.0-dev.6
     inputs:
       threshold: "20"
       bins: "insights insights_server"
       cargo-flags: "--no-default-features"
-  - component: $CI_SERVER_FQDN/ksoft/creatures/github@0.20.0-dev.3
+  - component: $CI_SERVER_FQDN/ksoft/creatures/github@0.20.0-dev.6
+  - component: $CI_SERVER_FQDN/ksoft/creatures/homebrew@0.20.0-dev.6
 
 workflow:
   rules:
