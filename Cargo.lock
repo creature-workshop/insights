@@ -3176,7 +3176,7 @@ dependencies = [
 
 [[package]]
 name = "insights"
-version = "0.18.2"
+version = "0.18.3-dev.3"
 dependencies = [
  "anyhow",
  "arrow 58.3.0",
