@@ -2,5 +2,17 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "packageRules": [
+    {
+      "description": "reqwest 0.13 verifies TLS through the platform trust store, which on macOS links the Security framework the Linux cross-build cannot reach (INS-37).",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchPackageNames": [
+        "reqwest"
+      ],
+      "allowedVersions": "<0.13"
+    }
   ]
 }
