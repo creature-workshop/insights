@@ -35,7 +35,6 @@ impl ServerManager {
     }
 
     /// Ensure the server is running, starting it if necessary
-    #[cfg(not(tarpaulin_include))] // Skip coverage - process management and filesystem operations
     pub async fn ensure_server_running(&self) -> Result<()> {
         // First check if server is already running
         if self.client.health_check().await.is_ok() {
@@ -54,7 +53,6 @@ impl ServerManager {
     }
 
     /// Start the server in the background
-    #[cfg(not(tarpaulin_include))] // Skip coverage - process spawning
     async fn start_server(&self) -> Result<Child> {
         // Try to find the insights_server binary
         let server_binary = self.find_server_binary()?;
@@ -76,7 +74,6 @@ impl ServerManager {
     }
 
     /// Wait for the server to become ready
-    #[cfg(not(tarpaulin_include))] // Skip coverage - network calls and timing
     async fn wait_for_server(&self) -> Result<()> {
         let max_attempts = (SERVER_STARTUP_TIMEOUT_SECS * 1000) / SERVER_CHECK_INTERVAL_MS;
         let mut attempts = 0;
@@ -97,7 +94,6 @@ impl ServerManager {
     }
 
     /// Find the insights_server binary
-    #[cfg(not(tarpaulin_include))] // Skip coverage - filesystem operations
     fn find_server_binary(&self) -> Result<String> {
         // First check if insights_server is available in PATH
         if let Ok(output) = Command::new("which").arg("insights_server").output() {
@@ -128,7 +124,6 @@ impl ServerManager {
 }
 
 /// Global function to ensure server is running
-#[cfg(not(tarpaulin_include))] // Skip coverage - process management and filesystem operations
 pub async fn ensure_server_running() -> Result<()> {
     let manager = ServerManager::new();
     manager.ensure_server_running().await

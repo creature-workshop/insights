@@ -54,14 +54,12 @@ use ort::{
 };
 
 // Implementations for real ONNX types
-#[cfg(not(tarpaulin_include))]
 impl<'s> EmbeddingOutput for ort::session::SessionOutputs<'s> {
     fn get_tensor(&self, key: &str) -> Option<&dyn TensorData> {
         self.get(key).map(|v| v as &dyn TensorData)
     }
 }
 
-#[cfg(not(tarpaulin_include))]
 impl TensorData for ort::value::Value {
     fn extract_f32_data(&self) -> Result<(&[i64], &[f32])> {
         let (shape, data) = self.try_extract_tensor::<f32>()?;
@@ -70,7 +68,6 @@ impl TensorData for ort::value::Value {
 }
 
 // Implementations for real types
-#[cfg(not(tarpaulin_include))]
 impl TokenEncoding for tokenizers::Encoding {
     fn get_ids(&self) -> &[u32] {
         self.get_ids()
@@ -83,7 +80,6 @@ impl TokenEncoding for tokenizers::Encoding {
     }
 }
 
-#[cfg(not(tarpaulin_include))]
 impl SessionInputs for Session {
     fn input_names(&self) -> Vec<String> {
         self.inputs
@@ -94,7 +90,6 @@ impl SessionInputs for Session {
 }
 
 // Real tokenizer implementations
-#[cfg(not(tarpaulin_include))]
 impl TextTokenizer for Tokenizer {
     fn encode_text(
         &self,
@@ -121,7 +116,6 @@ struct ModelFiles {
 }
 
 // Public API
-#[cfg(not(tarpaulin_include))] // [rag-stack] - add CI/CD testing for cross-platform loading/unloading
 impl EmbeddingModel {
     /// Load the GTE-Base model from HuggingFace
     pub async fn load() -> Result<Self> {
@@ -145,7 +139,6 @@ impl EmbeddingModel {
 
 // Model initialization
 // singlet implementation blocks.
-#[cfg(not(tarpaulin_include))] // [rag-stack] - add CI/CD testing for cross-platform loading/unloading
 impl EmbeddingModel {
     async fn download_model() -> Result<ModelFiles> {
         let api = Api::new().map_err(|e| anyhow!("HF API initialization failed: {}", e))?;
@@ -232,7 +225,6 @@ impl EmbeddingModel {
 }
 
 // Hardware detection
-#[cfg(not(tarpaulin_include))] // [rag-stack] - add CI/CD testing for xplat
 impl EmbeddingModel {
     fn get_execution_providers() -> Vec<ExecutionProviderDispatch> {
         let mut providers = Vec::new();
@@ -432,7 +424,6 @@ impl EmbeddingModel {
 // Global singleton for the embedding model
 static MODEL: std::sync::OnceLock<Mutex<Option<EmbeddingModel>>> = std::sync::OnceLock::new();
 /// Detect the current embedding model's output dimension by creating a test embedding
-#[cfg(not(tarpaulin_include))]
 pub async fn detect_embedding_dimension() -> Result<usize> {
     // Create a simple test embedding to determine the output dimension
     let test_text = "test";
@@ -444,14 +435,12 @@ pub async fn detect_embedding_dimension() -> Result<usize> {
 ///
 /// This is a generic function that accepts raw text. For better performance with EmbeddingGemma,
 /// consider using the task-specific functions like `create_query_embedding` or `create_document_embedding`.
-#[cfg(not(tarpaulin_include))]
 pub async fn create_embedding(text: &str) -> Result<Vec<f32>> {
     create_embedding_with_prompt(text).await
 }
 
 /// Create embeddings optimized for search queries using EmbeddingGemma prompt format
 /// Uses format: "task: search result | query: {content}"
-#[cfg(not(tarpaulin_include))]
 pub async fn create_query_embedding(query: &str) -> Result<Vec<f32>> {
     let formatted_query = format!("task: search result | query: {query}");
     // Reduced verbosity: only log at verbose level and with less detail
@@ -461,7 +450,6 @@ pub async fn create_query_embedding(query: &str) -> Result<Vec<f32>> {
 
 /// Create embeddings optimized for documents using EmbeddingGemma prompt format
 /// Uses format: "title: {title | "none"} | text: {content}"
-#[cfg(not(tarpaulin_include))]
 pub async fn create_document_embedding(content: &str, title: Option<&str>) -> Result<Vec<f32>> {
     let title_part = title.unwrap_or("none");
     let formatted_doc = format!("title: {title_part} | text: {content}");
@@ -473,7 +461,6 @@ pub async fn create_document_embedding(content: &str, title: Option<&str>) -> Re
 /// Create embeddings optimized for semantic similarity using EmbeddingGemma prompt format
 /// Uses format: "task: sentence similarity | query: {content}"
 /// This is specifically designed for similarity assessment, not retrieval tasks.
-#[cfg(not(tarpaulin_include))]
 pub async fn create_semantic_similarity_embedding(content: &str) -> Result<Vec<f32>> {
     let formatted_content = format!("task: sentence similarity | query: {content}");
     // Reduced verbosity: only log at verbose level
@@ -482,7 +469,6 @@ pub async fn create_semantic_similarity_embedding(content: &str) -> Result<Vec<f
 }
 
 /// Internal function to create embeddings with proper model initialization
-#[cfg(not(tarpaulin_include))]
 async fn create_embedding_with_prompt(formatted_text: &str) -> Result<Vec<f32>> {
     let mutex = MODEL.get_or_init(|| Mutex::new(None));
 
@@ -519,7 +505,6 @@ async fn create_embedding_with_prompt(formatted_text: &str) -> Result<Vec<f32>> 
 /// This function uses the "Semantic Similarity" task which is specifically optimized
 /// for assessing text similarity (not retrieval). Both query and document get the
 /// same semantic similarity formatting for optimal similarity comparison.
-#[cfg(not(tarpaulin_include))]
 pub async fn score_relevance(query: &str, document: &str) -> Result<f32> {
     // Reduced verbosity for reranking
     // bentley::verbose!("Reranking with semantic similarity task");

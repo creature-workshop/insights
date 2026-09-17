@@ -16,7 +16,6 @@ exclude = [
   "lefthook.yml",
   "manifest.json",
   "ops.lock",
-  "tarpaulin.toml",
 ]
 
 # The release tarballs the tag pipeline uploads to the GitHub mirror, which none
@@ -124,5 +123,3 @@ ml-features = [
 ]
 download-onnx-binaries = ["ort?/download-binaries"]
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(tarpaulin_include)'] }
