@@ -4,7 +4,7 @@ version = "0.18.3-dev.4"
 edition = "2021"
 authors = ["Voxel <travelsizedlions@gmail.com>"]
 license = "MIT"
-repository = "https://gitlab.creature-workshop.com/ksoft/insights"
+repository = "https://github.com/creature-workshop/insights"
 description = "Agentic knowledge management for teams using Claude Code and Cursor: agents search a shared store before they work and write back what they learn"
 readme = "README.md"
 keywords = ["knowledge-management", "claude-code", "cursor", "ai-agents", "cli"]
@@ -19,6 +19,14 @@ exclude = [
   "tarpaulin.toml",
 ]
 
+# The release tarballs the tag pipeline uploads to the GitHub mirror, which none
+# of cargo-binstall's default templates describe: the tag is the bare version,
+# and the binaries sit in a directory named for the archive.
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/{ version }/{ name }-{ version }-{ target }{ archive-suffix }"
+pkg-fmt = "tgz"
+bin-dir = "{ name }-{ version }-{ target }/{ bin }{ binary-ext }"
+
 [lib]
 name = "insights"
 path = "src/lib.rs"
@@ -30,6 +38,7 @@ path = "src/main.rs"
 [[bin]]
 name = "install_insights_cuda_dependencies"
 path = "src/bin/install_insights_cuda_dependencies.rs"
+required-features = ["ml-features"]
 
 [[bin]]
 name = "insights_server"
