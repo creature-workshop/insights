@@ -10,5 +10,5 @@ pre-commit:
 
 pre-push:
   commands:
-    coverage:
-      run: cargo tarpaulin --config tarpaulin.toml --skip-clean
+    test:
+      run: cargo test --no-default-features --locked

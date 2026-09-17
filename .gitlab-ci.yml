@@ -1,14 +1,20 @@
 include:
-  - component: $CI_SERVER_FQDN/ksoft/creatures/forge@0.20.0-dev.6
-  - component: $CI_SERVER_FQDN/ksoft/creatures/linear@0.20.0-dev.6
-  - component: $CI_SERVER_FQDN/ksoft/creatures/agents@0.20.0-dev.6
-  - component: $CI_SERVER_FQDN/ksoft/creatures/rust@0.20.0-dev.6
+  - component: $CI_SERVER_FQDN/ksoft/creatures/forge@0.20.0-dev.7
+  - component: $CI_SERVER_FQDN/ksoft/creatures/linear@0.20.0-dev.7
+  - component: $CI_SERVER_FQDN/ksoft/creatures/agents@0.20.0-dev.7
+  - component: $CI_SERVER_FQDN/ksoft/creatures/rust@0.20.0-dev.7
     inputs:
-      threshold: "20"
+      # Region coverage of the library. The gate holds the measured baseline
+      # and ratchets: a merge keeps the number or raises it.
+      threshold: "45"
+      coverage-engine: llvm-cov
+      # Out of the gate: binary and CLI wiring. The ml-features paths are out
+      # too, since the job builds --no-default-features, until INS-2.
+      coverage-ignore: 'src/(bin/|main\.rs|cli/server_manager\.rs|cli/setup/mod\.rs)'
       bins: "insights insights_server"
       cargo-flags: "--no-default-features"
-  - component: $CI_SERVER_FQDN/ksoft/creatures/github@0.20.0-dev.6
-  - component: $CI_SERVER_FQDN/ksoft/creatures/homebrew@0.20.0-dev.6
+  - component: $CI_SERVER_FQDN/ksoft/creatures/github@0.20.0-dev.7
+  - component: $CI_SERVER_FQDN/ksoft/creatures/homebrew@0.20.0-dev.7
 
 workflow:
   rules:

@@ -21,7 +21,6 @@ use crate::server::{
 };
 
 /// Start the REST server
-#[cfg(not(tarpaulin_include))] // Skip coverage - server lifecycle and daemon logs initialization
 pub async fn start_server(addr: SocketAddr) -> Result<()> {
     // Initialize daemon logs for persistent logging
     let logs_path = get_server_logs_path();
@@ -122,7 +121,6 @@ fn configured_log_level() -> middleware::LogLevel {
 }
 
 /// Get the path for server logs
-#[cfg(not(tarpaulin_include))] // Skip coverage - filesystem path operations
 fn get_server_logs_path() -> std::path::PathBuf {
     dirs::home_dir()
         .unwrap_or_else(|| std::path::Path::new("/tmp").to_path_buf())
@@ -133,7 +131,7 @@ fn get_server_logs_path() -> std::path::PathBuf {
 }
 
 /// Get the path for LanceDB data storage
-#[cfg(all(feature = "ml-features", not(tarpaulin_include)))] // Skip coverage - filesystem path operations
+#[cfg(feature = "ml-features")]
 fn get_lancedb_data_path() -> std::path::PathBuf {
     dirs::home_dir()
         .unwrap_or_else(|| std::path::Path::new("/tmp").to_path_buf())
