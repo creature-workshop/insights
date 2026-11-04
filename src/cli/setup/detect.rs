@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub fn rule_destinations() -> Vec<(String, String)> {
     let mut options = Vec::new();
@@ -25,6 +25,10 @@ pub fn rule_destinations() -> Vec<(String, String)> {
         options.push(("Claude Code".into(), "~/.claude/CLAUDE.md".into()));
     }
 
+    if hermes_home(&home).is_dir() || command_exists("hermes") {
+        options.push(("Hermes".into(), hermes_skill_path(&home)));
+    }
+
     if Path::new(".windsurf").is_dir() {
         options.push((
             "Windsurf (project)".into(),
@@ -37,6 +41,27 @@ pub fn rule_destinations() -> Vec<(String, String)> {
     }
 
     options
+}
+
+/// The directory Hermes keeps its skills and config under: `HERMES_HOME` when
+/// the environment names one, which a Hermes session does, else `~/.hermes`.
+fn hermes_home(home: &Path) -> PathBuf {
+    std::env::var_os("HERMES_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home.join(".hermes"))
+}
+
+/// Where the rule goes for Hermes. Hermes has no global rules file; it reads
+/// a skill, `SKILL.md` under its skills directory, whenever the skill's
+/// description matches the work at hand, so the rule is installed as one.
+/// Printed with `~` for the home so the wizard shows it the way it shows the
+/// others.
+fn hermes_skill_path(home: &Path) -> String {
+    let path = hermes_home(home).join("skills/use-insights/SKILL.md");
+    match path.strip_prefix(home) {
+        Ok(rest) => format!("~/{}", rest.display()),
+        Err(_) => path.display().to_string(),
+    }
 }
 
 pub fn shell_rcs() -> Vec<(String, String)> {
