@@ -24,9 +24,10 @@ collects it.
   when it is not running.
 - **A rule for the agent.** `insights setup` installs the use-insights rule for
   Claude Code (`~/.claude/CLAUDE.md`), Cursor (`.cursor/rules`, global or per
-  project), Windsurf and Zed. The rule says: search at the start of work, add
-  on a discovery, update on stale information, and close with one summary
-  insight.
+  project), Hermes (as a skill under `~/.hermes/skills`, or under
+  `HERMES_HOME`), Windsurf and Zed. The rule says: search at the start of
+  work, add on a discovery, update on stale information, and close with one
+  summary insight.
 - **A store the team shares.** `insights sync` makes the store a git repository
   and keeps every machine in step. A conflict stops the sync and names the
   insight instead of leaving markers behind.

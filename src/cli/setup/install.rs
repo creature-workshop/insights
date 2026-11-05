@@ -3,43 +3,43 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 use colored::Colorize;
 
-const RULE_CONTENT: &str = include_str!("../../../.cursor/rules/use-insights.mdc");
+use crate::cli::setup::rule_format::RuleFormat;
+
 const BOOTSTRAP_SCRIPT: &str = include_str!("templates/init.sh");
 const RC_SHIM: &str = include_str!("templates/rc_shim.sh");
 
-pub fn rule(dest: &Path) -> Result<()> {
-    let is_mdc = dest.extension().is_some_and(|e| e == "mdc");
-    let is_claude_md = dest
-        .file_name()
-        .is_some_and(|f| f.eq_ignore_ascii_case("CLAUDE.md"));
-
-    let content = if is_mdc {
-        RULE_CONTENT.to_string()
-    } else {
-        strip_frontmatter(RULE_CONTENT)
-    };
+/// Writes the rule to `dest` in `format`. A format that appends adds the rule
+/// to the end of an existing file, once, instead of replacing it.
+pub fn rule(dest: &Path, format: RuleFormat) -> Result<()> {
+    let content = format.render();
 
     if let Some(parent) = dest.parent() {
         std::fs::create_dir_all(parent)?;
     }
 
-    if is_claude_md && dest.exists() {
-        let existing = std::fs::read_to_string(dest)?;
-        if existing.contains("# Insights CLI") {
-            return Ok(());
-        }
-        let mut merged = existing;
-        if !merged.ends_with('\n') {
-            merged.push('\n');
-        }
-        merged.push('\n');
-        merged.push_str(&content);
-        merged.push('\n');
-        std::fs::write(dest, merged)?;
+    if format.appends() && dest.exists() {
+        append_rule(dest, &content)
     } else {
         std::fs::write(dest, content)?;
+        Ok(())
     }
+}
 
+/// Adds the rule to the end of the file at `dest`, unless the file already
+/// contains it.
+fn append_rule(dest: &Path, content: &str) -> Result<()> {
+    let existing = std::fs::read_to_string(dest)?;
+    if existing.contains("# Insights CLI") {
+        return Ok(());
+    }
+    let mut merged = existing;
+    if !merged.ends_with('\n') {
+        merged.push('\n');
+    }
+    merged.push('\n');
+    merged.push_str(content);
+    merged.push('\n');
+    std::fs::write(dest, merged)?;
     Ok(())
 }
 
@@ -84,23 +84,6 @@ pub fn shellexpand_tilde(path: &str) -> String {
     } else {
         path.to_string()
     }
-}
-
-fn strip_frontmatter(content: &str) -> String {
-    let mut lines = content.lines();
-    if lines.next() != Some("---") {
-        return content.to_string();
-    }
-    for line in lines.by_ref() {
-        if line == "---" {
-            break;
-        }
-    }
-    lines
-        .collect::<Vec<_>>()
-        .join("\n")
-        .trim_start()
-        .to_string()
 }
 
 pub fn from_answer(
@@ -172,4 +155,34 @@ fn xdg_config_dir() -> PathBuf {
                 .unwrap_or_else(|| PathBuf::from("~"))
                 .join(".config")
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_rule_is_written_in_the_format_asked_for() {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("skills/use-insights/SKILL.md");
+
+        rule(&dest, RuleFormat::HermesSkill).unwrap();
+
+        let written = std::fs::read_to_string(&dest).unwrap();
+        assert_eq!(written, RuleFormat::HermesSkill.render());
+    }
+
+    #[test]
+    fn an_appending_format_adds_the_rule_to_an_existing_file_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("CLAUDE.md");
+        std::fs::write(&dest, "# Mine\n").unwrap();
+
+        rule(&dest, RuleFormat::ClaudeMd).unwrap();
+        rule(&dest, RuleFormat::ClaudeMd).unwrap();
+
+        let written = std::fs::read_to_string(&dest).unwrap();
+        assert!(written.starts_with("# Mine\n\n# Insights CLI"));
+        assert_eq!(written.matches("# Insights CLI").count(), 1);
+    }
 }
