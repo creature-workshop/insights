@@ -1,8 +1,10 @@
 use blizz::{Branch, Step};
 
+use crate::cli::setup::destination::RuleDestination;
+
 pub fn build_steps(
     rc_files: &[(String, String)],
-    rule_destinations: &[(String, String)],
+    rule_destinations: &[RuleDestination],
     has_detected_aides: bool,
 ) -> Vec<Step> {
     let mut rc_options: Vec<(&str, &str)> = rc_files
@@ -11,11 +13,11 @@ pub fn build_steps(
         .collect();
     rc_options.push(("Other", "other"));
 
-    let mut rule_options: Vec<(&str, &str)> = rule_destinations
+    let rule_options = RuleDestination::options_for(rule_destinations);
+    let rule_options: Vec<(&str, &str)> = rule_options
         .iter()
-        .map(|(label, value)| (label.as_str(), value.as_str()))
+        .map(|option| (option.label.as_str(), option.value.as_str()))
         .collect();
-    rule_options.push(("Other", "other"));
 
     vec![
         Step::dialog("Welcome! Let's set up insights for your environment."),
@@ -44,12 +46,12 @@ pub fn build_steps(
         }),
         Step::select(
             "Where should the rule be installed?",
-            "RULE_PATH",
+            "RULE_DESTINATION",
             rule_options,
         )
         .id("rule-select")
         .on_submit(|answers| {
-            if answers.get("RULE_PATH").and_then(|v| v.as_str()) == Some("other") {
+            if RuleDestination::from_answer(answers, "RULE_DESTINATION") == RuleDestination::Other {
                 Branch::JumpTo("custom-rule-path")
             } else {
                 Branch::JumpTo("shim-confirm")
