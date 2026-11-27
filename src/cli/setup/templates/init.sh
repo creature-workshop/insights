@@ -3,7 +3,7 @@
 # Edit freely; re-run `insights setup` to regenerate.
 
 if command -v insights >/dev/null 2>&1; then
-  export INSIGHTS_HOME="${INSIGHTS_HOME:-$HOME/.local/share/insights}"
+  export INSIGHTS_ROOT="${INSIGHTS_ROOT:-$HOME/.local/share/insights}"
 
   # Shell completions (if supported)
   if insights completions bash >/dev/null 2>&1; then
