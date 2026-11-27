@@ -162,6 +162,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_shell_bootstrap_exports_the_store_as_insights_root() {
+        assert!(BOOTSTRAP_SCRIPT
+            .contains("export INSIGHTS_ROOT=\"${INSIGHTS_ROOT:-$HOME/.local/share/insights}\""));
+        assert!(!BOOTSTRAP_SCRIPT.contains("INSIGHTS_HOME"));
+    }
+
+    #[test]
     fn a_rule_is_written_in_the_format_asked_for() {
         let dir = tempfile::tempdir().unwrap();
         let dest = dir.path().join("skills/use-insights/SKILL.md");
