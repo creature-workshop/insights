@@ -1,0 +1,4 @@
+# The registry that the release pipeline publishes every version to, before
+# crates.io gets the versions that reach the confidence gate.
+[registries.internal]
+index = "sparse+https://staging.creature-workshop.com/api/packages/creature-workshop/cargo/"
