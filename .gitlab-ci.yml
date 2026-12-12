@@ -1,8 +1,8 @@
 include:
-  - component: $CI_SERVER_FQDN/ksoft/creatures/forge@0.20.0-dev.7
-  - component: $CI_SERVER_FQDN/ksoft/creatures/linear@0.20.0-dev.7
-  - component: $CI_SERVER_FQDN/ksoft/creatures/agents@0.20.0-dev.7
-  - component: $CI_SERVER_FQDN/ksoft/creatures/rust@0.20.0-dev.7
+  - component: $CI_SERVER_FQDN/ksoft/creatures/forge@0.20.0-dev.19
+  - component: $CI_SERVER_FQDN/ksoft/creatures/linear@0.20.0-dev.19
+  - component: $CI_SERVER_FQDN/ksoft/creatures/agents@0.20.0-dev.19
+  - component: $CI_SERVER_FQDN/ksoft/creatures/rust@0.20.0-dev.19
     inputs:
       # Region coverage of the library. The gate holds the measured baseline
       # and ratchets: a merge keeps the number or raises it.
@@ -13,8 +13,8 @@ include:
       coverage-ignore: 'src/(bin/|main\.rs|cli/server_manager\.rs|cli/setup/mod\.rs)'
       bins: "insights insights_server"
       cargo-flags: "--no-default-features"
-  - component: $CI_SERVER_FQDN/ksoft/creatures/github@0.20.0-dev.7
-  - component: $CI_SERVER_FQDN/ksoft/creatures/homebrew@0.20.0-dev.7
+  - component: $CI_SERVER_FQDN/ksoft/creatures/github@0.20.0-dev.19
+  - component: $CI_SERVER_FQDN/ksoft/creatures/homebrew@0.20.0-dev.19
 
 workflow:
   rules:
