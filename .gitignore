@@ -12,3 +12,12 @@ shell/action
 # Derived from shellops submodule
 /.opcache
 coverage
+
+# Derived from shellops submodule
+/.ops/cache
+
+# Derived from shellops submodule
+/.ops/__compiled__*
+
+# Derived from shellops submodule
+/.ops/docs

@@ -14,8 +14,7 @@ exclude = [
   "dist/",
   ".envrc",
   "lefthook.yml",
-  "manifest.json",
-  "ops.lock",
+  ".ops/",
 ]
 
 # The release tarballs the tag pipeline uploads to the GitHub mirror, which none

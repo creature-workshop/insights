@@ -1,4 +1,8 @@
 {
+  "seeds": {
+    "doc": 916565436,
+    "line": 62379458
+  },
   "dependencies": {
     "tools": {
       "system": {
@@ -227,6 +231,8 @@
     "imports": {}
   },
   "release": {
-    "latest": "0.19.0-dev.6"
+    "latest": "0.19.0-dev.6",
+    "stable": "0.18.2",
+    "releases": 31
   }
 }
