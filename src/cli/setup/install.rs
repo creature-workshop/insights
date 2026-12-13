@@ -192,4 +192,19 @@ mod tests {
         assert!(written.starts_with("# Mine\n\n# Insights CLI"));
         assert_eq!(written.matches("# Insights CLI").count(), 1);
     }
+
+    #[test]
+    fn an_agents_md_keeps_the_instructions_already_there() {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("AGENTS.md");
+        std::fs::write(&dest, "# Agent rules (agents)\n\nKeep these.\n").unwrap();
+
+        rule(&dest, RuleFormat::AgentsMd).unwrap();
+        rule(&dest, RuleFormat::AgentsMd).unwrap();
+
+        let written = std::fs::read_to_string(&dest).unwrap();
+        assert!(written.starts_with("# Agent rules (agents)\n\nKeep these.\n\n# Insights CLI"));
+        assert_eq!(written.matches("# Insights CLI").count(), 1);
+        assert_eq!(written.matches("# Agent rules (agents)").count(), 1);
+    }
 }

@@ -12,6 +12,8 @@ pub enum RuleFormat {
     Cursor,
     /// The body of the rule, appended to the file when one already exists.
     ClaudeMd,
+    /// The body of the rule, appended to `AGENTS.md` so an existing file stays.
+    AgentsMd,
     /// The body of the rule under the frontmatter a Hermes skill opens with.
     HermesSkill,
     /// The body of the rule alone.
@@ -20,13 +22,15 @@ pub enum RuleFormat {
 
 impl RuleFormat {
     /// The format for a path the user typed, judged by its file name: `.mdc`
-    /// is Cursor, `CLAUDE.md` is Claude Code, `SKILL.md` is a Hermes skill, and
-    /// anything else is plain Markdown.
+    /// is Cursor, `CLAUDE.md` is Claude Code, `AGENTS.md` is Codex, `SKILL.md`
+    /// is a Hermes skill, and anything else is plain Markdown.
     pub fn for_path(path: &Path) -> Self {
         if path.extension().is_some_and(|e| e == "mdc") {
             Self::Cursor
         } else if file_name_is(path, "CLAUDE.md") {
             Self::ClaudeMd
+        } else if file_name_is(path, "AGENTS.md") {
+            Self::AgentsMd
         } else if file_name_is(path, "SKILL.md") {
             Self::HermesSkill
         } else {
@@ -39,14 +43,15 @@ impl RuleFormat {
         match self {
             Self::Cursor => RULE_CONTENT.to_string(),
             Self::HermesSkill => as_hermes_skill(RULE_CONTENT),
-            Self::ClaudeMd | Self::Markdown => strip_frontmatter(RULE_CONTENT),
+            Self::ClaudeMd | Self::AgentsMd | Self::Markdown => strip_frontmatter(RULE_CONTENT),
         }
     }
 
     /// Whether the rule is added to the end of an existing file instead of
-    /// replacing it.
+    /// replacing it. Codex and the agents installer share `AGENTS.md`, so
+    /// replacing it would drop the rules the installer wrote.
     pub fn appends(self) -> bool {
-        self == Self::ClaudeMd
+        matches!(self, Self::ClaudeMd | Self::AgentsMd)
     }
 }
 
@@ -93,6 +98,10 @@ mod tests {
             RuleFormat::ClaudeMd
         );
         assert_eq!(
+            RuleFormat::for_path(Path::new(".codex/AGENTS.md")),
+            RuleFormat::AgentsMd
+        );
+        assert_eq!(
             RuleFormat::for_path(Path::new("skills/x/SKILL.md")),
             RuleFormat::HermesSkill
         );
@@ -125,8 +134,12 @@ mod tests {
     }
 
     #[test]
-    fn only_claude_md_appends() {
+    fn claude_md_and_agents_md_append() {
         assert!(RuleFormat::ClaudeMd.appends());
+        assert!(RuleFormat::AgentsMd.appends());
+        assert!(RuleFormat::AgentsMd.render().starts_with("# Insights CLI"));
+        assert!(!RuleFormat::Cursor.appends());
         assert!(!RuleFormat::HermesSkill.appends());
+        assert!(!RuleFormat::Markdown.appends());
     }
 }
