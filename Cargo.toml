@@ -1,6 +1,6 @@
 [package]
 name = "insights"
-version = "0.19.0"
+version = "0.19.1-dev.1"
 edition = "2021"
 authors = ["Voxel <travelsizedlions@gmail.com>"]
 license = "MIT"
