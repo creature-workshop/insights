@@ -19,6 +19,7 @@ pub enum RuleDestination {
     #[select(label = "Claude Code")]
     ClaudeCode,
     Hermes,
+    Codex,
     #[select(label = "Windsurf (project)")]
     WindsurfProject,
     Zed,
@@ -66,6 +67,7 @@ impl RuleDestination {
             Self::CursorProject => Some(PathBuf::from(".cursor/rules/use-insights.mdc")),
             Self::ClaudeCode => Some(home.join(".claude/CLAUDE.md")),
             Self::Hermes => Some(hermes_home(home).join("skills/use-insights/SKILL.md")),
+            Self::Codex => Some(codex_home(home).join("AGENTS.md")),
             Self::WindsurfProject => Some(PathBuf::from(".windsurf/rules/use-insights.md")),
             Self::Zed => Some(PathBuf::from(".zed/rules")),
             Self::Other => None,
@@ -79,6 +81,7 @@ impl RuleDestination {
             Self::CursorGlobal | Self::CursorProject => RuleFormat::Cursor,
             Self::ClaudeCode => RuleFormat::ClaudeMd,
             Self::Hermes => RuleFormat::HermesSkill,
+            Self::Codex => RuleFormat::AgentsMd,
             Self::WindsurfProject | Self::Zed | Self::Other => RuleFormat::Markdown,
         }
     }
@@ -97,6 +100,7 @@ impl RuleDestination {
             Self::CursorProject => cursor_project_detected(),
             Self::ClaudeCode => claude_code_detected(home),
             Self::Hermes => hermes_detected(home),
+            Self::Codex => codex_detected(home),
             Self::WindsurfProject => windsurf_project_detected(),
             Self::Zed => zed_detected(home),
             Self::Other => false,
@@ -120,6 +124,10 @@ fn hermes_detected(home: &Path) -> bool {
     hermes_home(home).is_dir() || command_exists("hermes")
 }
 
+fn codex_detected(home: &Path) -> bool {
+    codex_home(home).is_dir() || command_exists("codex")
+}
+
 fn windsurf_project_detected() -> bool {
     Path::new(".windsurf").is_dir()
 }
@@ -136,10 +144,46 @@ fn hermes_home(home: &Path) -> PathBuf {
         .unwrap_or_else(|| home.join(".hermes"))
 }
 
+/// The directory Codex keeps its instructions under: `CODEX_HOME` when the
+/// environment names one, else `~/.codex`.
+fn codex_home(home: &Path) -> PathBuf {
+    std::env::var_os("CODEX_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home.join(".codex"))
+}
+
 #[cfg(test)]
 mod tests {
+    use std::ffi::{OsStr, OsString};
+
     use super::*;
     use serde_json::json;
+    use serial_test::serial;
+
+    /// Puts `CODEX_HOME` back when the test ends, including on a panic.
+    struct CodexHome {
+        prior: Option<OsString>,
+    }
+
+    impl CodexHome {
+        fn set(value: Option<&OsStr>) -> Self {
+            let prior = std::env::var_os("CODEX_HOME");
+            match value {
+                Some(value) => std::env::set_var("CODEX_HOME", value),
+                None => std::env::remove_var("CODEX_HOME"),
+            }
+            Self { prior }
+        }
+    }
+
+    impl Drop for CodexHome {
+        fn drop(&mut self) {
+            match self.prior.take() {
+                Some(value) => std::env::set_var("CODEX_HOME", value),
+                None => std::env::remove_var("CODEX_HOME"),
+            }
+        }
+    }
 
     #[test]
     fn options_for_lists_the_detected_tools_and_then_other() {
@@ -179,7 +223,47 @@ mod tests {
         assert_eq!(RuleDestination::CursorGlobal.format(), RuleFormat::Cursor);
         assert_eq!(RuleDestination::ClaudeCode.format(), RuleFormat::ClaudeMd);
         assert_eq!(RuleDestination::Hermes.format(), RuleFormat::HermesSkill);
+        assert_eq!(RuleDestination::Codex.format(), RuleFormat::AgentsMd);
         assert_eq!(RuleDestination::Zed.format(), RuleFormat::Markdown);
+    }
+
+    #[test]
+    fn options_for_lists_codex_when_it_is_detected() {
+        let options = RuleDestination::options_for(&[RuleDestination::Codex]);
+        let labels: Vec<&str> = options.iter().map(|o| o.label.as_str()).collect();
+        let values: Vec<&str> = options.iter().map(|o| o.value.as_str()).collect();
+        assert_eq!(labels, ["Codex", "Other"]);
+        assert_eq!(values, ["codex", "other"]);
+    }
+
+    #[test]
+    #[serial(codex_home)]
+    fn codex_rule_follows_codex_home() {
+        let _env = CodexHome::set(Some(OsStr::new("/srv/codex")));
+        assert_eq!(
+            RuleDestination::Codex.path(Path::new("/home/someone")),
+            Some(PathBuf::from("/srv/codex/AGENTS.md"))
+        );
+    }
+
+    #[test]
+    #[serial(codex_home)]
+    fn codex_rule_defaults_to_dot_codex() {
+        let _env = CodexHome::set(None);
+        assert_eq!(
+            RuleDestination::Codex.path(Path::new("/home/someone")),
+            Some(PathBuf::from("/home/someone/.codex/AGENTS.md"))
+        );
+    }
+
+    #[test]
+    #[serial(codex_home)]
+    fn codex_is_detected_from_a_custom_home() {
+        let dir = tempfile::tempdir().unwrap();
+        let _env = CodexHome::set(Some(dir.path().as_os_str()));
+        assert!(
+            RuleDestination::detected(Path::new("/no/such/home")).contains(&RuleDestination::Codex)
+        );
     }
 
     #[test]
